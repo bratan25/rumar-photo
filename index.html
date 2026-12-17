@@ -1720,9 +1720,9 @@ const localToday =
 
 dateInput.min = localToday;
 
-/* VIBER INQUIRY */
+/* VIBER INQUIRY - COPY MESSAGE AND OPEN CHAT */
 
-document.getElementById('inquiryForm').addEventListener('submit', event => {
+document.getElementById('inquiryForm').addEventListener('submit', async function(event) {
     event.preventDefault();
 
     const name = document.getElementById('name').value.trim();
@@ -1735,20 +1735,52 @@ document.getElementById('inquiryForm').addEventListener('submit', event => {
 
     const formattedDate = date.split('-').reverse().join('.');
 
-    const text =
-        'Здравейте! Искам да направя запитване за фотография / видеозаснемане.%0A%0A' +
-        'Име: ' + encodeURIComponent(name) + '%0A' +
-        'Телефон: ' + encodeURIComponent(phone) + '%0A' +
-        'Имейл: ' + encodeURIComponent(email || 'Не е посочен') + '%0A' +
-        'Дата: ' + encodeURIComponent(formattedDate) + '%0A' +
-        'Събитие: ' + encodeURIComponent(type) + '%0A' +
-        'Локация: ' + encodeURIComponent(location) + '%0A' +
-        'Допълнително: ' + encodeURIComponent(message || 'Няма') + '%0A%0A' +
+    const inquiryText =
+        'Здравейте! Искам да направя запитване за фотография / видеозаснемане.\n\n' +
+        'Име: ' + name + '\n' +
+        'Телефон: ' + phone + '\n' +
+        'Имейл: ' + (email || 'Не е посочен') + '\n' +
+        'Дата: ' + formattedDate + '\n' +
+        'Събитие: ' + type + '\n' +
+        'Локация: ' + location + '\n' +
+        'Допълнително: ' + (message || 'Няма') + '\n\n' +
         'Моля, проверете дали датата е свободна.';
 
-    const viberUrl = 'viber://chat?number=%2B359898756729&text=' + text;
+    const viberUrl = 'viber://chat?number=%2B359898756729';
 
-    window.location.href = viberUrl;
+    try {
+        await navigator.clipboard.writeText(inquiryText);
+
+        alert(
+            'Запитването е копирано!\n\n' +
+            'Сега ще се отвори Viber.\n' +
+            'Натиснете и задръжте в полето за съобщение и изберете „Постави“.'
+        );
+
+        window.location.href = viberUrl;
+
+    } catch (error) {
+        const textArea = document.createElement('textarea');
+
+        textArea.value = inquiryText;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        const copied = document.execCommand('copy');
+
+        document.body.removeChild(textArea);
+
+        if (copied) {
+            alert('Запитването е копирано! Поставете го във Viber.');
+            window.location.href = viberUrl;
+        } else {
+            alert('Не успяхме да копираме автоматично. Моля, опитайте отново.');
+        }
+    }
 });
 
 /* YEAR */
