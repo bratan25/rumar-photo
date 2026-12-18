@@ -1720,9 +1720,11 @@ const localToday =
 
 dateInput.min = localToday;
 
-/* VIBER INQUIRY - COPY MESSAGE AND OPEN CHAT */
+/* VIBER INQUIRY - UNIVERSAL MOBILE VERSION */
 
-document.getElementById('inquiryForm').addEventListener('submit', async function(event) {
+const inquiryForm = document.getElementById('inquiryForm');
+
+inquiryForm.addEventListener('submit', function(event) {
     event.preventDefault();
 
     const name = document.getElementById('name').value.trim();
@@ -1746,43 +1748,153 @@ document.getElementById('inquiryForm').addEventListener('submit', async function
         'Допълнително: ' + (message || 'Няма') + '\n\n' +
         'Моля, проверете дали датата е свободна.';
 
-    const viberUrl = 'viber://chat?number=%2B359898756729';
+    /* SHOW MESSAGE WINDOW */
 
-    try {
-        await navigator.clipboard.writeText(inquiryText);
+    const oldBox = document.getElementById('viberInquiryBox');
 
-        alert(
-            'Запитването е копирано!\n\n' +
-            'Сега ще се отвори Viber.\n' +
-            'Натиснете и задръжте в полето за съобщение и изберете „Постави“.'
-        );
-
-        window.location.href = viberUrl;
-
-    } catch (error) {
-        const textArea = document.createElement('textarea');
-
-        textArea.value = inquiryText;
-        textArea.style.position = 'fixed';
-        textArea.style.opacity = '0';
-
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-
-        const copied = document.execCommand('copy');
-
-        document.body.removeChild(textArea);
-
-        if (copied) {
-            alert('Запитването е копирано! Поставете го във Viber.');
-            window.location.href = viberUrl;
-        } else {
-            alert('Не успяхме да копираме автоматично. Моля, опитайте отново.');
-        }
+    if (oldBox) {
+        oldBox.remove();
     }
-});
 
+    const box = document.createElement('div');
+
+    box.id = 'viberInquiryBox';
+
+    box.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:99999;
+        background:rgba(0,0,0,.88);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        font-family:Arial,sans-serif;
+    `;
+
+    box.innerHTML = `
+        <div style="
+            width:100%;
+            max-width:480px;
+            background:#141510;
+            border:1px solid #c4b58a;
+            padding:25px;
+            color:#f4f1eb;
+        ">
+            <h2 style="
+                color:#c4b58a;
+                margin:0 0 15px;
+                font-size:25px;
+            ">
+                Запитването е готово
+            </h2>
+
+            <p style="
+                color:#aaa99f;
+                line-height:1.6;
+                font-size:14px;
+                margin-bottom:18px;
+            ">
+                Копирайте текста и отворете Viber.
+                След това го поставете в чата и натиснете „Изпрати“.
+            </p>
+
+            <textarea id="viberInquiryText" readonly style="
+                width:100%;
+                height:220px;
+                box-sizing:border-box;
+                background:#0b0c0a;
+                border:1px solid rgba(196,181,138,.3);
+                color:#f4f1eb;
+                padding:12px;
+                font-size:14px;
+                line-height:1.6;
+                resize:vertical;
+            "></textarea>
+
+            <button id="copyInquiryBtn" style="
+                width:100%;
+                margin-top:15px;
+                padding:16px;
+                background:#c4b58a;
+                color:#0b0c0a;
+                border:0;
+                font-size:13px;
+                font-weight:bold;
+                letter-spacing:1px;
+                cursor:pointer;
+            ">
+                КОПИРАЙ ЗАПИТВАНЕТО
+            </button>
+
+            <button id="openViberBtn" style="
+                width:100%;
+                margin-top:10px;
+                padding:16px;
+                background:transparent;
+                color:#c4b58a;
+                border:1px solid #c4b58a;
+                font-size:13px;
+                font-weight:bold;
+                letter-spacing:1px;
+                cursor:pointer;
+            ">
+                ОТВОРИ VIBER
+            </button>
+
+            <button id="closeInquiryBox" style="
+                width:100%;
+                margin-top:10px;
+                padding:12px;
+                background:transparent;
+                color:#aaa99f;
+                border:0;
+                font-size:13px;
+                cursor:pointer;
+            ">
+                ЗАТВОРИ
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(box);
+
+    document.getElementById('viberInquiryText').value = inquiryText;
+
+    /* COPY MESSAGE */
+
+    document.getElementById('copyInquiryBtn').addEventListener('click', async function() {
+        const textArea = document.getElementById('viberInquiryText');
+
+        try {
+            await navigator.clipboard.writeText(inquiryText);
+
+            this.textContent = 'КОПИРАНО УСПЕШНО ✓';
+
+        } catch (error) {
+            textArea.focus();
+            textArea.select();
+
+            const copied = document.execCommand('copy');
+
+            this.textContent = copied
+                ? 'КОПИРАНО УСПЕШНО ✓'
+                : 'ИЗБЕРИ И КОПИРАЙ ТЕКСТА';
+        }
+    });
+
+    /* OPEN VIBER */
+
+    document.getElementById('openViberBtn').addEventListener('click', function() {
+        window.location.href = 'viber://chat?number=%2B359898756729';
+    });
+
+    /* CLOSE */
+
+    document.getElementById('closeInquiryBox').addEventListener('click', function() {
+        box.remove();
+    });
+});
 /* YEAR */
 
 document.getElementById('year').textContent = new Date().getFullYear();
