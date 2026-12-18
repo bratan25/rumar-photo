@@ -1,0 +1,60 @@
+name: Generate Photo Gallery
+
+on:
+  push:
+    paths:
+      - 'photos/**'
+      - '.github/workflows/gallery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-gallery:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate photos.json
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          categories = [
+              "wedding",
+              "prom",
+              "family",
+              "events",
+              "portrait",
+              "baptism"
+          ]
+
+          extensions = {".jpg", ".jpeg", ".png", ".webp"}
+
+          gallery = {}
+
+          for category in categories:
+              folder = Path("photos") / category
+              gallery[category] = sorted(
+                  file.name for file in folder.iterdir()
+                  if file.is_file()
+                  and file.suffix.lower() in extensions
+              ) if folder.exists() else []
+
+          Path("photos.json").write_text(
+              json.dumps(gallery, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Commit gallery manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos.json
+          git diff --cached --quiet || git commit -m "Update photo gallery"
+          git push
